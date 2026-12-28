@@ -1,3 +1,4 @@
+using MovieStore.Api.Generation;
 using MovieStore.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,10 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<LocaleStore>();
+builder.Services.Configure<GenerationOptions>(builder.Configuration.GetSection("Generation"));
+builder.Services.AddSingleton<MovieGenerator>();
+builder.Services.AddSingleton<LikesGenerator>();
+builder.Services.AddSingleton<ReviewGenerator>();
 
 var app = builder.Build();
 
