@@ -2,12 +2,6 @@ import type { Trailer } from '@/api'
 import { scheduleMusic } from './audio'
 import { drawCard, drawClipScene, drawPoster, fontOf, H, timeline, W } from './render'
 
-/** Clips come as .mp4 (H.264) with a .webm (VP9) copy for browsers that lack H.264. */
-const useWebm =
-  typeof document !== 'undefined' &&
-  document.createElement('video').canPlayType('video/mp4; codecs="avc1.64001F"') === ''
-const clipUrl = (url: string) => (useWebm ? url.replace(/\.mp4$/, '.webm') : url)
-
 /** Only one trailer plays at a time on the page: this stops the one that plays. */
 let stopPlaying: (() => void) | null = null
 
@@ -57,7 +51,7 @@ export class TrailerEngine {
         video.muted = true
         video.playsInline = true
         video.preload = 'auto'
-        video.src = clipUrl(scene.clip)
+        video.src = scene.clip
         this.videos.set(i, video)
         await once(video, 'loadeddata')
         video.currentTime = scene.start
