@@ -32,6 +32,12 @@ export interface Music {
   rootNote: number
   mood: string
   hitAt: number
+  bed: string
+  beat: string
+  lead: string
+  motif?: number[]
+  riser: string
+  hit: string
 }
 
 export interface Voiceover {

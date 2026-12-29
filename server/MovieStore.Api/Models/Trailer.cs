@@ -17,4 +17,14 @@ public record Scene(
     string? Text = null,
     string? Animation = null);
 
-public record Music(int Bpm, int RootNote, string Mood, double HitAt);
+public record Music(
+    int Bpm,
+    int RootNote,
+    string Mood,
+    double HitAt,
+    string Bed = "pad",
+    string Beat = "thump",
+    string Lead = "synth",
+    int[]? Motif = null,
+    string Riser = "noise",
+    string Hit = "braam");

@@ -36,6 +36,15 @@ public class TrailerGenerator(ClipStore clips)
             hitAt);
         var font = faker.PickRandom(style.Fonts);
         var voice = new Voiceover(faker.PickRandom(locale.Trailer.Narration), LineAt: 0.3, TitleAt: Round(hitAt + 0.15));
+        music = music with
+        {
+            Bed = faker.PickRandom(style.Music.Beds),
+            Beat = faker.PickRandom(style.Music.Beats),
+            Lead = faker.PickRandom(style.Music.Leads),
+            Motif = Motif(faker),
+            Riser = faker.PickRandom(style.Music.Risers),
+            Hit = faker.PickRandom(style.Music.Hits),
+        };
         return new Trailer(scenes.ToArray(), music, font, voice);
     }
 
@@ -63,6 +72,17 @@ public class TrailerGenerator(ClipStore clips)
             ZoomTo: zoomIn ? zoom : 1,
             Grade: faker.PickRandom(style.Grades),
             Transition: transition);
+    }
+
+    private static int[] Motif(Faker faker)
+    {
+        var length = faker.Random.Int(3, 5);
+        var notes = new int[length];
+        notes[0] = faker.PickRandom(0, 4);
+        for (var i = 1; i < length - 1; i++)
+            notes[i] = Math.Clamp(notes[i - 1] + faker.PickRandom(-2, -1, 1, 2, 3), -2, 9);
+        notes[^1] = faker.PickRandom(0, 2, 4, 7);
+        return notes;
     }
 
     private static Scene Card(Faker faker, GenreStyle style, string text) =>
