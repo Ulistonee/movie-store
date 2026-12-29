@@ -35,8 +35,6 @@ export function useMovies() {
     }
   }
 
-  // Any parameter change resets to page 1. If the page actually changes,
-  // the page watcher below loads; otherwise load here. One request either way.
   watchDebounced(
     () => [store.locale, store.seed, store.likes, store.reviews],
     () => {

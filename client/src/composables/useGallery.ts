@@ -3,13 +3,11 @@ import { ref, shallowRef } from 'vue'
 import { fetchMovies, type Movie } from '@/api'
 import { useParamsStore } from '@/stores/params'
 
-/** Movies for the gallery: pages are appended one after another as the user scrolls. */
 export function useGallery() {
   const store = useParamsStore()
   const movies = shallowRef<Movie[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
-  /** Changes on every reset, so cards with the same index are mounted anew. */
   const generation = ref(0)
   let nextPage = 1
   let controller: AbortController | null = null
@@ -53,7 +51,6 @@ export function useGallery() {
     return loadNext()
   }
 
-  // A parameter change starts the gallery from the top. The table goes back to page 1 too.
   watchDebounced(
     () => [store.locale, store.seed, store.likes, store.reviews],
     () => {
