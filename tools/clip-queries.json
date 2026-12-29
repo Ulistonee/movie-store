@@ -1,0 +1,12 @@
+[
+  { "query": "city night aerial", "tags": ["city", "night"], "count": 1 },
+  { "query": "city street traffic", "tags": ["city", "day"], "count": 1 },
+  { "query": "forest fog", "tags": ["nature", "mystery"], "count": 1 },
+  { "query": "mountains clouds", "tags": ["nature", "epic"], "count": 1 },
+  { "query": "ocean waves storm", "tags": ["water", "drama"], "count": 1 },
+  { "query": "car driving night road", "tags": ["chase", "night"], "count": 1 },
+  { "query": "fire flames", "tags": ["fire", "action"], "count": 1 },
+  { "query": "starry night sky timelapse", "tags": ["space", "night"], "count": 1 },
+  { "query": "silhouette sunset person", "tags": ["people", "drama"], "count": 1 },
+  { "query": "man walking alone", "tags": ["people", "mystery"], "count": 1 }
+]

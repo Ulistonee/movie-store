@@ -3,26 +3,21 @@ using MovieStore.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.DefaultIgnoreCondition =
+        System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull);
 builder.Services.AddSingleton<LocaleStore>();
 builder.Services.Configure<GenerationOptions>(builder.Configuration.GetSection("Generation"));
 builder.Services.AddSingleton<MovieGenerator>();
 builder.Services.AddSingleton<LikesGenerator>();
 builder.Services.AddSingleton<ReviewGenerator>();
+builder.Services.AddSingleton<ClipStore>();
+builder.Services.AddSingleton<TrailerGenerator>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
-app.UseAuthorization();
+app.UseStaticFiles();
 
 app.MapControllers();
 

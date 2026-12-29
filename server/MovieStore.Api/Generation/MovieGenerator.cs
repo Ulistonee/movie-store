@@ -13,7 +13,6 @@ public class MovieGenerator
         _options = options.Value;
     }
 
-    // Порядок вызовов faker не менять: иначе у тех же seed изменятся все фильмы.
     public MovieInfo Generate(ulong seed, LocaleData locale, long index)
     {
         var faker = FakerFactory.Create(seed, locale, index, "movie");

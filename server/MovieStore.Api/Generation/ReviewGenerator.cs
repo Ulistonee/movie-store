@@ -4,8 +4,6 @@ namespace MovieStore.Api.Generation;
 
 public class ReviewGenerator
 {
-    // Количество и каждый отзыв берутся из своих потоков: при смене 2.7 на 3.2
-    // первые отзывы остаются прежними, а новый добавляется в конец.
     public Review[] Generate(ulong seed, LocaleData locale, long index, double avgReviews)
     {
         var count = Fractional.Count(avgReviews,

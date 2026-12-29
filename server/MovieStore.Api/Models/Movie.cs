@@ -7,5 +7,5 @@ public record Movie(
     int Year,
     GenreData Genre,
     int Likes,
-    Review[] Reviews
-    );
+    Review[] Reviews,
+    Trailer Trailer);

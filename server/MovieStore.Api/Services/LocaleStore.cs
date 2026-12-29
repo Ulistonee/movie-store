@@ -28,7 +28,7 @@ public class LocaleStore
         }
     }
 
-    public IReadOnlyCollection<LocaleData> All => _locales.Values;
+    public IReadOnlyCollection<LocaleData> All => _locales.Values.OrderBy(l => l.Code).ToList();
 
     public bool TryGet(string code, [NotNullWhen(true)] out LocaleData? locale) =>
         _locales.TryGetValue(code, out locale);

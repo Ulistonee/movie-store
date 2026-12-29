@@ -1,0 +1,102 @@
+[
+  {
+    "id": "chase-01",
+    "file": "chase-01.mp4",
+    "duration": 6.0,
+    "tags": [
+      "chase",
+      "night"
+    ],
+    "source": "https://pixabay.com/videos/id-35277/"
+  },
+  {
+    "id": "city-01",
+    "file": "city-01.mp4",
+    "duration": 6.0,
+    "tags": [
+      "city",
+      "night"
+    ],
+    "source": "https://pixabay.com/videos/id-180386/"
+  },
+  {
+    "id": "city-02",
+    "file": "city-02.mp4",
+    "duration": 6.0,
+    "tags": [
+      "city",
+      "day"
+    ],
+    "source": "https://pixabay.com/videos/id-1044/"
+  },
+  {
+    "id": "fire-01",
+    "file": "fire-01.mp4",
+    "duration": 6.0,
+    "tags": [
+      "fire",
+      "action"
+    ],
+    "source": "https://pixabay.com/videos/id-257593/"
+  },
+  {
+    "id": "nature-01",
+    "file": "nature-01.mp4",
+    "duration": 5.97,
+    "tags": [
+      "nature",
+      "mystery"
+    ],
+    "source": "https://pixabay.com/videos/id-382582/"
+  },
+  {
+    "id": "nature-02",
+    "file": "nature-02.mp4",
+    "duration": 6.0,
+    "tags": [
+      "nature",
+      "epic"
+    ],
+    "source": "https://pixabay.com/videos/id-88207/"
+  },
+  {
+    "id": "people-01",
+    "file": "people-01.mp4",
+    "duration": 6.0,
+    "tags": [
+      "people",
+      "drama"
+    ],
+    "source": "https://pixabay.com/videos/id-220828/"
+  },
+  {
+    "id": "people-02",
+    "file": "people-02.mp4",
+    "duration": 6.0,
+    "tags": [
+      "people",
+      "mystery"
+    ],
+    "source": "https://pixabay.com/videos/id-202743/"
+  },
+  {
+    "id": "space-01",
+    "file": "space-01.mp4",
+    "duration": 6.0,
+    "tags": [
+      "space",
+      "night"
+    ],
+    "source": "https://pixabay.com/videos/id-22555/"
+  },
+  {
+    "id": "water-01",
+    "file": "water-01.mp4",
+    "duration": 6.0,
+    "tags": [
+      "water",
+      "drama"
+    ],
+    "source": "https://pixabay.com/videos/id-201766/"
+  }
+]

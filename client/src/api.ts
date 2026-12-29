@@ -13,6 +13,33 @@ export interface Review {
   text: string
 }
 
+export interface Scene {
+  kind: 'clip' | 'card'
+  duration: number
+  clip?: string
+  start: number
+  speed: number
+  zoomFrom: number
+  zoomTo: number
+  grade?: string
+  transition?: string
+  text?: string
+  animation?: string
+}
+
+export interface Music {
+  bpm: number
+  rootNote: number
+  mood: string
+  hitAt: number
+}
+
+export interface Trailer {
+  scenes: Scene[]
+  music: Music
+  font: string
+}
+
 export interface Movie {
   index: number
   title: string
@@ -21,6 +48,7 @@ export interface Movie {
   genre: Genre
   likes: number
   reviews: Review[]
+  trailer: Trailer
 }
 
 export interface MovieQuery {

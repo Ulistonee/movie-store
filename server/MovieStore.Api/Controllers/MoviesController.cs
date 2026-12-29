@@ -14,9 +14,9 @@ public class MoviesController(
     MovieGenerator movies,
     LikesGenerator likesGenerator,
     ReviewGenerator reviewGenerator,
+    TrailerGenerator trailerGenerator,
     IOptions<GenerationOptions> options) : ControllerBase
 {
-    // GET /api/movies?locale=en-US&seed=123&likes=3.7&reviews=1.2&page=1
     [HttpGet]
     public ActionResult<Movie[]> GetPage(
         [Required] string locale,
@@ -49,6 +49,7 @@ public class MoviesController(
             info.Year,
             info.Genre,
             likesGenerator.Generate(seed, locale, index, likes),
-            reviewGenerator.Generate(seed, locale, index, reviews));
+            reviewGenerator.Generate(seed, locale, index, reviews),
+            trailerGenerator.Generate(seed, locale, index, info));
     }
 }

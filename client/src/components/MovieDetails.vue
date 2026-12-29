@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { Movie } from '@/api'
-import PosterFrame from './PosterFrame.vue'
+import TrailerPlayer from './TrailerPlayer.vue'
 
 defineProps<{ movie: Movie }>()
 </script>
 
 <template>
-  <div class="grid gap-6 md:grid-cols-[minmax(0,26rem)_1fr]">
-    <PosterFrame :title="movie.title" />
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,40rem)_1fr]">
+    <TrailerPlayer :trailer="movie.trailer" :title="movie.title" />
     <div class="space-y-4">
       <p class="text-lg">
         <span class="text-rose-500">❤</span>

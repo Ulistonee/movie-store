@@ -15,6 +15,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:5273',
+      '/clips': 'http://localhost:5273',
     },
   },
   resolve: {
