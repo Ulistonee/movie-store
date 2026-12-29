@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Bogus" Version="35.6.5" />
     <Content Update="Locales\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Voice\voice_worker.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

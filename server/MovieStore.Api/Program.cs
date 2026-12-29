@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.ResponseCompression;
 using MovieStore.Api.Generation;
 using MovieStore.Api.Services;
+using MovieStore.Api.Voice;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,10 +15,13 @@ builder.Services.AddSingleton<LikesGenerator>();
 builder.Services.AddSingleton<ReviewGenerator>();
 builder.Services.AddSingleton<ClipStore>();
 builder.Services.AddSingleton<TrailerGenerator>();
+builder.Services.Configure<VoiceOptions>(builder.Configuration.GetSection("Voice"));
+builder.Services.AddSingleton<VoiceService>();
 
 builder.Services.AddResponseCompression(o =>
 {
     o.EnableForHttps = true;
+    o.MimeTypes = ResponseCompressionDefaults.MimeTypes.Append("audio/wav");
     o.Providers.Add<BrotliCompressionProvider>();
     o.Providers.Add<GzipCompressionProvider>();
 });

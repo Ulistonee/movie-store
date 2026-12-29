@@ -1,6 +1,8 @@
 namespace MovieStore.Api.Models;
 
-public record Trailer(Scene[] Scenes, Music Music, string Font);
+public record Trailer(Scene[] Scenes, Music Music, string Font, Voiceover? Voice = null);
+
+public record Voiceover(string Line, double LineAt, double TitleAt, string? Url = null);
 
 public record Scene(
     string Kind,

@@ -615,6 +615,31 @@
       "THE HUNT IS ON"
     ],
     "starring": "STARRING",
-    "comingSoon": "COMING SOON"
+    "comingSoon": "COMING SOON",
+    "narration": [
+      "In a world on the edge.",
+      "This summer, everything changes.",
+      "One choice will change everything.",
+      "Some secrets refuse to stay buried.",
+      "Nobody saw it coming.",
+      "The past never forgets.",
+      "Every legend has a beginning.",
+      "When night falls, everything changes.",
+      "There is no turning back.",
+      "Trust no one.",
+      "This is not the end.",
+      "Prepare for the unknown.",
+      "One last chance.",
+      "Fear has a new name.",
+      "The hunt begins.",
+      "Nothing will ever be the same.",
+      "It all begins here.",
+      "One night will change everything.",
+      "The truth is closer than you think.",
+      "Some doors should stay closed.",
+      "Hope is not lost.",
+      "The countdown has begun."
+    ],
+    "voice": "en_US-ryan-high"
   }
 }

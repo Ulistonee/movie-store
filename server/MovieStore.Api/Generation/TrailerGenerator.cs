@@ -34,7 +34,9 @@ public class TrailerGenerator(ClipStore clips)
             faker.Random.Int(36, 47),
             faker.PickRandom(style.Moods),
             hitAt);
-        return new Trailer(scenes.ToArray(), music, faker.PickRandom(style.Fonts));
+        var font = faker.PickRandom(style.Fonts);
+        var voice = new Voiceover(faker.PickRandom(locale.Trailer.Narration), LineAt: 0.3, TitleAt: Round(hitAt + 0.15));
+        return new Trailer(scenes.ToArray(), music, font, voice);
     }
 
     private ClipInfo?[] PickClips(Faker faker, GenreStyle style, int count)

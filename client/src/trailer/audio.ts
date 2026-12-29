@@ -24,7 +24,25 @@ function noiseBuffer(ac: BaseAudioContext, seconds: number, seed: number) {
   return buffer
 }
 
-export function scheduleMusic(ac: AudioContext, music: Music, duration: number): number {
+export interface VoiceSpan {
+  from: number
+  to: number
+}
+
+export function parseSpans(header: string | null): VoiceSpan[] {
+  return (header ?? '')
+    .split(',')
+    .map((part) => part.split('-').map(Number))
+    .filter((p): p is [number, number] => p.length === 2 && p.every(Number.isFinite))
+    .map(([from, to]) => ({ from, to }))
+}
+
+export function scheduleMusic(
+  ac: AudioContext,
+  music: Music,
+  duration: number,
+  voice: VoiceSpan[] = [],
+): number {
   const t0 = ac.currentTime + 0.08
   const end = t0 + duration + 1.5
   const hit = t0 + music.hitAt
@@ -38,6 +56,14 @@ export function scheduleMusic(ac: AudioContext, music: Music, duration: number):
   master.gain.value = 0.7
   const comp = ac.createDynamicsCompressor()
   master.connect(comp).connect(ac.destination)
+
+  voice.forEach(({ from, to }, i) => {
+    const low = i === 0 ? 0.3 : 0.5
+    master.gain.setValueAtTime(0.7, t0 + Math.max(0, from - 0.15))
+    master.gain.linearRampToValueAtTime(low, t0 + from)
+    master.gain.setValueAtTime(low, t0 + to)
+    master.gain.linearRampToValueAtTime(0.7, t0 + to + 0.3)
+  })
 
   const lp = ac.createBiquadFilter()
   lp.type = 'lowpass'
@@ -130,4 +156,36 @@ export function scheduleMusic(ac: AudioContext, music: Music, duration: number):
   burst.start(hit)
 
   return t0
+}
+
+export function scheduleVoice(ac: AudioContext, buffer: AudioBuffer, t0: number) {
+  const source = ac.createBufferSource()
+  source.buffer = buffer
+
+  const lows = ac.createBiquadFilter()
+  lows.type = 'lowshelf'
+  lows.frequency.value = 220
+  lows.gain.value = 6
+  const presence = ac.createBiquadFilter()
+  presence.type = 'peaking'
+  presence.frequency.value = 3000
+  presence.Q.value = 0.9
+  presence.gain.value = 3
+  const comp = ac.createDynamicsCompressor()
+  comp.threshold.value = -24
+  comp.ratio.value = 4
+  const out = ac.createGain()
+  out.gain.value = 1.1
+  source.connect(lows).connect(presence).connect(comp).connect(out).connect(ac.destination)
+
+  const impulse = noiseBuffer(ac, 1.2, 4242)
+  const data = impulse.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i]! *= (1 - i / data.length) ** 3 * 0.5
+  const echo = ac.createConvolver()
+  echo.buffer = impulse
+  const wet = ac.createGain()
+  wet.gain.value = 0.18
+  comp.connect(echo).connect(wet).connect(ac.destination)
+
+  source.start(t0)
 }

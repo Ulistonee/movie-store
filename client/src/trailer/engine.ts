@@ -1,8 +1,7 @@
 import type { Trailer } from '@/api'
-import { scheduleMusic } from './audio'
+import { parseSpans, scheduleMusic, scheduleVoice, type VoiceSpan } from './audio'
 import { drawCard, drawClipScene, drawPoster, fontOf, H, timeline, W } from './render'
 
-/** Only one trailer plays at a time on the page: this stops the one that plays. */
 let stopPlaying: (() => void) | null = null
 
 const once = (target: EventTarget, event: string) =>
@@ -21,9 +20,9 @@ const once = (target: EventTarget, event: string) =>
 export class TrailerEngine {
   private readonly ctx: CanvasRenderingContext2D
   private readonly timed
-  /** One video element per clip scene, already seeked to the scene start. */
   private readonly videos = new Map<number, HTMLVideoElement>()
   private audio: AudioContext | null = null
+  private voice: Promise<{ buffer: AudioBuffer; spans: VoiceSpan[] } | null> | null = null
   private frame = 0
   private onEnd: (() => void) | null = null
 
@@ -38,7 +37,6 @@ export class TrailerEngine {
     this.timed = timeline(trailer)
   }
 
-  /** Loads fonts and every clip before the first frame, then draws the stop frame. */
   async load() {
     const font = fontOf(this.trailer.font)
     const texts = [this.title, ...this.trailer.scenes.map((s) => s.text ?? '')].join(' ')
@@ -61,13 +59,34 @@ export class TrailerEngine {
     this.drawPoster()
   }
 
-  /** Must be called from a click: browsers start audio only after a user gesture. */
-  play(onEnd: () => void) {
+  private loadVoice(ac: AudioContext) {
+    const url = this.trailer.voice?.url
+    if (!url) return Promise.resolve(null)
+    this.voice ??= (async () => {
+      try {
+        const res = await fetch(url)
+        if (!res.ok) throw new Error(`voice: ${res.status}`)
+        const spans = parseSpans(res.headers.get('Voice-Segments'))
+        return { buffer: await ac.decodeAudioData(await res.arrayBuffer()), spans }
+      } catch (e) {
+        console.warn('Trailer voice-over failed, playing without it', e)
+        this.voice = null
+        return null
+      }
+    })()
+    return this.voice
+  }
+
+  async play(onEnd: () => void) {
     stopPlaying?.()
     stopPlaying = () => this.stop()
     this.onEnd = onEnd
-    this.audio = new AudioContext()
-    const t0 = scheduleMusic(this.audio, this.trailer.music, this.timed.duration)
+    const ac = (this.audio = new AudioContext())
+    const voice = await this.loadVoice(ac)
+    if (this.audio !== ac) return
+
+    const t0 = scheduleMusic(ac, this.trailer.music, this.timed.duration, voice?.spans)
+    if (voice) scheduleVoice(ac, voice.buffer, t0)
     let active = -1
 
     const tick = () => {
@@ -97,7 +116,6 @@ export class TrailerEngine {
     this.frame = requestAnimationFrame(tick)
   }
 
-  /** Stops sound and video and returns to the stop frame. */
   stop() {
     cancelAnimationFrame(this.frame)
     void this.audio?.close()
@@ -109,7 +127,6 @@ export class TrailerEngine {
       video.pause()
       video.currentTime = scene.start
     })
-    // Draw once the first clip is back at its start.
     const first = this.videos.get(0)
     if (first) first.addEventListener('seeked', () => this.drawPoster(), { once: true })
     else this.drawPoster()

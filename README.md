@@ -1,7 +1,8 @@
 # Movie Store
 
 A store of films that never existed. The server generates every film from a seed: title, actors, year,
-genre, likes, reviews and a trailer script that the browser plays on a canvas with synthesized music.
+genre, likes, reviews and a trailer script that the browser plays on a canvas with synthesized music
+and a spoken voice-over.
 The same seed, language and settings always give the same films and trailers.
 
 - **Server:** ASP.NET Core (C#), Bogus for fake data — `server/`
@@ -9,6 +10,14 @@ The same seed, language and settings always give the same films and trailers.
 - **Trailer clips:** short videos from Pixabay in `server/MovieStore.Api/wwwroot/clips/`, with the source of each in `clips.json`
 
 ## Run locally
+
+The voice-over needs [Piper](https://github.com/OHF-Voice/piper1-gpl) and two voices. Without them the trailers play
+without a voice. To set them up once (they go to `media/`, which git ignores):
+
+```bash
+python3 -m venv media/piper-venv && media/piper-venv/bin/pip install piper-tts==1.9.3
+media/piper-venv/bin/python -m piper.download_voices --data-dir media/voices en_US-ryan-high ru_RU-dmitri-medium
+```
 
 ```bash
 # API on http://localhost:5273
@@ -27,7 +36,7 @@ docker build -t movie-store .
 docker run -p 8080:8080 movie-store   # http://localhost:8080
 ```
 
-`GET /health` answers `ok` for the host's health check.
+The image installs Piper and the voices itself. `GET /health` answers `ok` for the host's health check.
 
 ## Check
 
@@ -38,6 +47,12 @@ python3 tools/check_api.py https://your-site.example  # deployed site
 
 The script tries the rules from the task: stable results for a seed, fractional likes and reviews,
 reviews that only grow at the end, trailer length, and errors for wrong parameters.
+
+## Voice-over
+
+The server picks a line from `narration` in `Locales/*.json` and speaks it near the start, then the title on the hit.
+`GET /api/movies/{index}/voice?locale=&seed=` renders the speech once with Piper (noise off, so the same trailer
+always sounds the same) and keeps it in a disk cache. The player lowers the music while the voice speaks.
 
 ## Clip library
 

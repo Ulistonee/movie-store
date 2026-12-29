@@ -52,6 +52,20 @@ check("every film has a trailer with a title card at the end",
 check("trailers last 5-10 seconds", all(5 <= sum(s["duration"] for s in m["trailer"]["scenes"]) <= 10 for m in every))
 check("no placeholders left in titles", not any("{" in m["title"] for m in every))
 
+voiced = [m for m in page1 if m["trailer"].get("voice", {}).get("url")]
+if voiced:
+    url = f"{BASE}{voiced[0]['trailer']['voice']['url']}"
+    with urllib.request.urlopen(url, timeout=60) as r:
+        first, kind, spans = r.read(), r.headers.get("Content-Type"), r.headers.get("Voice-Segments", "")
+    with urllib.request.urlopen(url, timeout=60) as r:
+        second = r.read()
+    length = sum(s["duration"] for s in voiced[0]["trailer"]["scenes"])
+    ends = [float(p.split("-")[1]) for p in spans.split(",") if "-" in p]
+    check("the voice-over is a WAV, the same each time", kind == "audio/wav" and first[:4] == b"RIFF" and first == second)
+    check("the voice speaks a line and the title within the trailer", len(ends) == 2 and max(ends) <= length + 1.5)
+else:
+    print("--   no voice-over on this server (no voices installed): voice checks skipped")
+
 for query, what in [("locale=xx-XX&seed=1", "unknown language"), ("locale=en-US&seed=1&likes=11", "likes over 10"),
                     ("locale=en-US&seed=1&page=0", "page 0"), ("locale=en-US&seed=abc", "seed not a number")]:
     check(f"400 for {what}", get(query)[0] == 400)

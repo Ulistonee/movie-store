@@ -34,10 +34,18 @@ export interface Music {
   hitAt: number
 }
 
+export interface Voiceover {
+  line: string
+  lineAt: number
+  titleAt: number
+  url?: string
+}
+
 export interface Trailer {
   scenes: Scene[]
   music: Music
   font: string
+  voice?: Voiceover
 }
 
 export interface Movie {

@@ -7,7 +7,7 @@ const props = defineProps<{ trailer: Trailer; title: string }>()
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const errorText = ref('')
-const state = ref<'loading' | 'ready' | 'playing' | 'error'>('loading')
+const state = ref<'loading' | 'ready' | 'starting' | 'playing' | 'error'>('loading')
 let engine: TrailerEngine | null = null
 
 onMounted(async () => {
@@ -24,12 +24,13 @@ onMounted(async () => {
 
 onBeforeUnmount(() => engine?.dispose())
 
-function toggle() {
+async function toggle() {
   if (!engine) return
   if (state.value === 'ready') {
-    state.value = 'playing'
-    engine.play(() => (state.value = 'ready'))
-  } else if (state.value === 'playing') {
+    state.value = 'starting'
+    await engine.play(() => (state.value = 'ready'))
+    if (state.value === 'starting') state.value = 'playing'
+  } else if (state.value === 'playing' || state.value === 'starting') {
     engine.stop()
   }
 }
@@ -42,8 +43,9 @@ function toggle() {
   >
     <canvas ref="canvas" class="block size-full" :aria-label="`Trailer: ${title}`" />
     <div
-      v-if="state === 'loading'"
-      class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-800 text-sm text-zinc-400"
+      v-if="state === 'loading' || state === 'starting'"
+      class="absolute inset-0 flex items-center justify-center text-sm text-zinc-400"
+      :class="state === 'loading' ? 'bg-gradient-to-br from-zinc-900 to-zinc-800' : 'bg-black/40'"
     >
       <span class="size-7 animate-spin rounded-full border-2 border-white/10 border-t-amber-400" />
     </div>
