@@ -6,9 +6,13 @@ const CHORDS: Record<string, number[]> = {
   minor: [0, 3, 7],
   dark: [0, 1, 7],
   epic: [0, 7, 12],
+  bright: [0, 4, 7],
+  tender: [0, 4, 7, 11],
+  tense: [0, 3, 6],
 }
 
-/** Noise from a fixed LCG: the player makes no random decisions of its own. */
+const PULSE: Record<string, number> = { tender: 0.35, bright: 0.75 }
+
 function noiseBuffer(ac: BaseAudioContext, seconds: number, seed: number) {
   const buffer = ac.createBuffer(1, Math.ceil(ac.sampleRate * seconds), ac.sampleRate)
   const data = buffer.getChannelData(0)
@@ -20,10 +24,6 @@ function noiseBuffer(ac: BaseAudioContext, seconds: number, seed: number) {
   return buffer
 }
 
-/**
- * Schedules the whole score: pad and pulse, a riser, a short silence, then the hit on the title.
- * Returns the context time that is t = 0 of the trailer.
- */
 export function scheduleMusic(ac: AudioContext, music: Music, duration: number): number {
   const t0 = ac.currentTime + 0.08
   const end = t0 + duration + 1.5
@@ -32,13 +32,13 @@ export function scheduleMusic(ac: AudioContext, music: Music, duration: number):
   const chord = CHORDS[music.mood] ?? CHORDS.minor!
   const root = music.rootNote
   const beat = 60 / music.bpm
+  const pulse = PULSE[music.mood] ?? 1
 
   const master = ac.createGain()
   master.gain.value = 0.7
   const comp = ac.createDynamicsCompressor()
   master.connect(comp).connect(ac.destination)
 
-  // Pad: detuned saws through a lowpass that opens towards the hit.
   const lp = ac.createBiquadFilter()
   lp.type = 'lowpass'
   lp.frequency.setValueAtTime(180, t0)
@@ -61,7 +61,6 @@ export function scheduleMusic(ac: AudioContext, music: Music, duration: number):
     }
   }
 
-  // Pulse: a low thump on every beat, faster in the last bar before the hit.
   const thump = (at: number, level: number) => {
     const osc = ac.createOscillator()
     const g = ac.createGain()
@@ -74,10 +73,9 @@ export function scheduleMusic(ac: AudioContext, music: Music, duration: number):
     osc.stop(at + 0.32)
   }
   const accel = silence - beat * 2
-  for (let t = t0 + 0.4; t < accel; t += beat) thump(t, 0.55)
-  for (let t = accel; t < silence - 0.05; t += beat / 4) thump(t, 0.35)
+  for (let t = t0 + 0.4; t < accel; t += beat) thump(t, 0.55 * pulse)
+  for (let t = accel; t < silence - 0.05; t += beat / 4) thump(t, 0.35 * pulse)
 
-  // Riser: filtered noise sweeping up into the silence.
   const riseFrom = Math.max(t0, silence - 1.8)
   const noise = ac.createBufferSource()
   noise.buffer = noiseBuffer(ac, 2.5, root * 7919 + music.bpm)
@@ -94,7 +92,6 @@ export function scheduleMusic(ac: AudioContext, music: Music, duration: number):
   noise.start(riseFrom)
   noise.stop(silence + 0.05)
 
-  // Hit: a brass-like "braam" an octave down, a sub drop and a noise burst.
   const braamLp = ac.createBiquadFilter()
   braamLp.type = 'lowpass'
   braamLp.frequency.setValueAtTime(2600, hit)

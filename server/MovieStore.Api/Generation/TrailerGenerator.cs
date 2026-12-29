@@ -6,41 +6,47 @@ namespace MovieStore.Api.Generation;
 
 public class TrailerGenerator(ClipStore clips)
 {
-    private static readonly string[] Grades = ["teal-orange", "noir", "warm", "cold", "bleach"];
-    private static readonly string[] Transitions = ["cut", "fade", "flash"];
-    private static readonly string[] CardAnimations = ["fade", "zoom", "spread"];
-    private static readonly string[] Fonts = ["oswald", "playfair", "russo"];
-    private static readonly string[] Moods = ["minor", "dark", "epic"];
-
     public Trailer Generate(ulong seed, LocaleData locale, long index, MovieInfo movie)
     {
         var faker = FakerFactory.Create(seed, locale, index, "trailer");
+        var style = GenreStyle.For(movie.Genre.Id);
+
         var withThirdClip = faker.Random.Bool();
-        var picked = PickClips(faker, withThirdClip ? 3 : 2);
-        var grade = faker.PickRandom(Grades);
+        var picked = PickClips(faker, style, withThirdClip ? 3 : 2);
+        var tagline = Card(faker, style, faker.PickRandom(locale.Trailer.Taglines.Append(locale.Trailer.ComingSoon)));
+        var starring = Card(faker, style, $"{locale.Trailer.Starring}\n{faker.PickRandom(movie.Actors)}");
+        var (firstCard, secondCard) = faker.Random.Bool() ? (tagline, starring) : (starring, tagline);
 
         var scenes = new List<Scene>
         {
-            ClipScene(faker, picked[0], Round(faker.Random.Double(2.0, 2.5)), grade, "fade"),
-            Card(faker, faker.PickRandom(locale.Trailer.Taglines), 1.0),
-            ClipScene(faker, picked[1], Round(faker.Random.Double(1.5, 2.0)), grade, faker.PickRandom(Transitions)),
-            Card(faker, $"{locale.Trailer.Starring}\n{movie.Actors[0]}", 1.0),
+            ClipScene(faker, style, picked[0], Round(faker.Random.Double(2.0, 2.5)), "fade"),
+            firstCard,
+            ClipScene(faker, style, picked[1], Round(faker.Random.Double(1.5, 2.0)), faker.PickRandom(style.Transitions)),
+            secondCard,
         };
         if (withThirdClip)
-            scenes.Add(ClipScene(faker, picked[2], 1.5, faker.PickRandom(Grades), "flash"));
+            scenes.Add(ClipScene(faker, style, picked[2], 1.5, faker.PickRandom(style.Transitions)));
         var hitAt = Round(scenes.Sum(s => s.Duration));
         scenes.Add(new Scene("card", 2.0, Text: movie.Title, Animation: "zoom"));
 
-        var music = new Music(faker.Random.Int(70, 110), faker.Random.Int(36, 47), faker.PickRandom(Moods), hitAt);
-        return new Trailer(scenes.ToArray(), music, faker.PickRandom(Fonts));
+        var music = new Music(
+            faker.Random.Int(style.MinBpm, style.MaxBpm),
+            faker.Random.Int(36, 47),
+            faker.PickRandom(style.Moods),
+            hitAt);
+        return new Trailer(scenes.ToArray(), music, faker.PickRandom(style.Fonts));
     }
 
-    private ClipInfo?[] PickClips(Faker faker, int count) =>
-        clips.All.Count >= count
-            ? faker.PickRandom(clips.All, count).ToArray()
-            : new ClipInfo?[count]; // no clip library yet: the player draws a dark backdrop
+    private ClipInfo?[] PickClips(Faker faker, GenreStyle style, int count)
+    {
+        var matching = clips.All.Where(c => c.Tags.Intersect(style.Themes).Any()).ToList();
+        IReadOnlyList<ClipInfo> pool = matching.Count >= count ? matching : clips.All;
+        return pool.Count >= count
+            ? faker.PickRandom(pool, count).ToArray()
+            : new ClipInfo?[count];
+    }
 
-    private static Scene ClipScene(Faker faker, ClipInfo? clip, double duration, string grade, string transition)
+    private static Scene ClipScene(Faker faker, GenreStyle style, ClipInfo? clip, double duration, string transition)
     {
         var speed = Round(faker.Random.Double(0.6, 1.0));
         var maxStart = clip is null ? 0 : Math.Max(0, clip.Duration - duration * speed - 0.1);
@@ -53,12 +59,12 @@ public class TrailerGenerator(ClipStore clips)
             Speed: speed,
             ZoomFrom: zoomIn ? 1 : zoom,
             ZoomTo: zoomIn ? zoom : 1,
-            Grade: grade,
+            Grade: faker.PickRandom(style.Grades),
             Transition: transition);
     }
 
-    private static Scene Card(Faker faker, string text, double duration) =>
-        new("card", duration, Text: text, Animation: faker.PickRandom(CardAnimations));
+    private static Scene Card(Faker faker, GenreStyle style, string text) =>
+        new("card", 1.0, Text: text, Animation: faker.PickRandom(style.Animations));
 
     private static double Round(double value) => Math.Round(value, 2);
 }

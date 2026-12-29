@@ -15,9 +15,12 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/cormorant-garamond": "^6.0.1",
     "@fontsource/oswald": "^6.0.1",
     "@fontsource/playfair-display": "^6.0.1",
     "@fontsource/russo-one": "^6.0.0",
+    "@fontsource/unbounded": "^6.0.1",
     "@vueuse/core": "^15.1.0",
     "pinia": "^4.1.0",
     "vue": "rc",
