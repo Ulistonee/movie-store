@@ -37,22 +37,25 @@ function toggle() {
 
 <template>
   <div
-    class="group relative aspect-video w-full cursor-pointer overflow-hidden rounded-lg bg-black"
+    class="group relative aspect-video w-full cursor-pointer overflow-hidden bg-black"
     @click.stop="toggle"
   >
     <canvas ref="canvas" class="block size-full" :aria-label="`Trailer: ${title}`" />
     <div
       v-if="state === 'loading'"
-      class="absolute inset-0 flex items-center justify-center bg-zinc-900 text-sm text-zinc-400"
+      class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-800 text-sm text-zinc-400"
     >
-      <span class="size-8 animate-spin rounded-full border-2 border-zinc-600 border-t-amber-400" />
+      <span class="size-7 animate-spin rounded-full border-2 border-white/10 border-t-amber-400" />
     </div>
-    <p v-else-if="state === 'error'" class="absolute inset-0 flex items-center justify-center text-sm text-red-300">
+    <p
+      v-else-if="state === 'error'"
+      class="absolute inset-0 flex items-center justify-center text-sm text-red-300"
+    >
       Trailer failed to load. {{ errorText }}
     </p>
     <button
       v-if="state === 'ready'"
-      class="absolute bottom-4 left-4 flex size-12 items-center justify-center rounded-full bg-white/20 pl-1 text-xl text-white backdrop-blur transition group-hover:scale-110 group-hover:bg-amber-400 group-hover:text-zinc-950"
+      class="absolute bottom-4 left-4 flex size-12 items-center justify-center rounded-full bg-white/15 pl-1 text-xl text-white ring-1 ring-white/25 backdrop-blur-md transition group-hover:scale-110 group-hover:bg-amber-400 group-hover:text-zinc-950 group-hover:ring-amber-300"
       aria-label="Play trailer"
     >
       ▶

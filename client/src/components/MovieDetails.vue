@@ -8,7 +8,9 @@ defineProps<{ movie: Movie }>()
 
 <template>
   <div class="grid gap-6 lg:grid-cols-[minmax(0,40rem)_1fr]">
-    <TrailerPlayer :trailer="movie.trailer" :title="movie.title" />
+    <div class="overflow-hidden rounded-xl ring-1 ring-white/10">
+      <TrailerPlayer :trailer="movie.trailer" :title="movie.title" />
+    </div>
     <MovieFeedback :movie="movie" />
   </div>
 </template>
