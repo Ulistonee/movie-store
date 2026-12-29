@@ -14,18 +14,21 @@ RUN dotnet publish server/MovieStore.Api/MovieStore.Api.csproj -c Release -o /ap
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0
 
-RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 python3-venv curl ca-certificates \
- && rm -rf /var/lib/apt/lists/* \
- && python3 -m venv /opt/piper \
- && /opt/piper/bin/pip install --no-cache-dir piper-tts==1.9.3
+ARG WITH_VOICE=false
 ARG VOICES_COMMIT=b35e8d70c72a6e090b48d2886a80bce91d8a9593
-RUN mkdir -p /opt/voices && cd /opt/voices \
- && for v in en/en_US/ryan/high/en_US-ryan-high ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium; do \
-      for ext in onnx onnx.json; do \
-        curl -fsSLO "https://huggingface.co/rhasspy/piper-voices/resolve/${VOICES_COMMIT}/${v}.${ext}"; \
-      done; \
-    done
+RUN if [ "$WITH_VOICE" = "true" ]; then \
+      apt-get update \
+      && apt-get install -y --no-install-recommends python3 python3-venv curl ca-certificates \
+      && rm -rf /var/lib/apt/lists/* \
+      && python3 -m venv /opt/piper \
+      && /opt/piper/bin/pip install --no-cache-dir piper-tts==1.9.3 \
+      && mkdir -p /opt/voices && cd /opt/voices \
+      && for v in en/en_US/ryan/high/en_US-ryan-high ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium; do \
+           for ext in onnx onnx.json; do \
+             curl -fsSLO "https://huggingface.co/rhasspy/piper-voices/resolve/${VOICES_COMMIT}/${v}.${ext}"; \
+           done; \
+         done; \
+    fi
 ENV Voice__Python=/opt/piper/bin/python \
     Voice__VoicesPath=/opt/voices
 

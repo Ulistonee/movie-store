@@ -32,11 +32,19 @@ cd client && npm install && npm run dev
 The image builds the client and serves it from the API, so the page, the API and the clips share one address.
 
 ```bash
-docker build -t movie-store .
-docker run -p 8080:8080 movie-store   # http://localhost:8080
+docker build -t movie-store .                               # without the voice-over
+docker build -t movie-store --build-arg WITH_VOICE=true .   # with Piper and the voices
+docker run -p 8080:8080 movie-store                         # http://localhost:8080
 ```
 
-The image installs Piper and the voices itself. `GET /health` answers `ok` for the host's health check.
+## Deploy on Render
+
+`render.yaml` describes a free web service built from the Dockerfile, without the voice-over: the free plan has
+512 MB of memory and a tenth of a CPU, too little for speech synthesis. On Render, New → Blueprint, pick this
+repository, and it builds and starts the site. A free service sleeps when nobody visits it, so the first visit
+after a pause takes about a minute.
+
+`GET /health` answers `ok` for the host's health check.
 
 ## Check
 
