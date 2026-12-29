@@ -1,0 +1,9 @@
+.git
+.idea
+media
+tools
+plan.md
+**/node_modules
+**/bin
+**/obj
+client/dist

@@ -53,16 +53,36 @@ export interface Movie {
 
 export interface MovieQuery {
   locale: string
-  /** Kept as a string: a 64-bit seed does not fit into a JS number. */
   seed: string
   likes: number
   reviews: number
   page: number
 }
 
+interface ProblemDetails {
+  title?: string
+  errors?: Record<string, string[]>
+}
+
+async function errorMessage(res: Response): Promise<string> {
+  try {
+    const problem = (await res.json()) as ProblemDetails
+    const messages = Object.values(problem.errors ?? {}).flat()
+    if (messages.length) return messages.join(' ')
+    if (problem.title) return problem.title
+  } catch {}
+  return `The server answered ${res.status} ${res.statusText}.`
+}
+
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(url, { signal })
-  if (!res.ok) throw new Error(`Request failed: ${res.status} ${res.statusText}`)
+  let res: Response
+  try {
+    res = await fetch(url, { signal })
+  } catch (e) {
+    if (signal?.aborted) throw e
+    throw new Error('The server is not reachable. Check the connection and try again.')
+  }
+  if (!res.ok) throw new Error(await errorMessage(res))
   return res.json() as Promise<T>
 }
 
